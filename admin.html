@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Manager — Admin</title>
+  
+  <!-- Fonts & Supabase (same as index) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <style>
+    /* Admin-specific styles */
+    .admin-bar {
+      background: #0d0d0d;
+      color: white;
+      padding: 10px 0;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      border-bottom: 1px solid rgba(184,151,74,0.3);
+    }
+    .admin-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .admin-title {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .a-btn {
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 14px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .a-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+    .a-btn.gold { background: #b8974a; border-color: #b8974a; color: white; }
+    .a-btn.gold:hover { background: #d4b575; }
+    .a-btn.danger { border-color: rgba(220,60,60,0.5); color: #fca5a5; }
+    .a-btn.danger:hover { background: rgba(220,60,60,0.2); color: #ef4444; }
+    
+    /* Empty slot styling for admin */
+    .empty-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #7a7a7a;
+      background: #f9f6f0;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .empty-slot:hover { color: #b8974a; }
+    .empty-icon { font-size: 2rem; margin-bottom: 8px; opacity: 0.5; }
+    .empty-text { font-size: 0.85rem; }
+    
+    /* Delete button */
+    .delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(220,38,38,0.95);
+      color: white;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      z-index: 10;
+      transition: transform 0.2s;
+    }
+    .delete-btn:hover { background: #dc2626; transform: scale(1.1); }
+    
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0d0d0d;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 13px;
+      z-index: 3000;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+    
+    /* Preview mode hides admin elements */
+    body.preview-mode .admin-bar,
+    body.preview-mode .delete-btn,
+    body.preview-mode .empty-slot {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin Bar -->
+  <div class="admin-bar">
+    <div class="admin-inner">
+      <span class="admin-title">🎨 Portfolio Manager</span>
+      <div class="admin-actions">
+        <button class="a-btn" onclick="togglePreview()">👁 Preview</button>
+        <button class="a-btn gold" onclick="triggerUpload()">+ Upload Creative</button>
+        <button class="a-btn" onclick="copyLink()">⎘ Copy Client Link</button>
+        <button class="a-btn danger" onclick="clearAll()">⌫ Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Same Hero as index.html (optional) -->
+  <header class="hero">
+    <div class="hero-content">
+      <p class="kicker">Furniture Ad Creatives</p>
+      <h1>Ads That <em>Sell</em> Furniture</h1>
+      <p class="desc">Manage your portfolio below. Switch to Preview to see the client view.</p>
+    </div>
+  </header>
+
+  <!-- Gallery (with upload slots) -->
+  <main class="gallery-section">
+    <div class="section-header">
+      <span class="section-title">Ad Creative Portfolio</span>
+      <span class="section-count" id="sectionCount">Loading…</span>
+    </div>
+    <div class="grid" id="gallery">
+      <div class="loading">
+        <div class="spinner"></div>
+        Loading...
+      </div>
+    </div>
+  </main>
+
+  <!-- Lightbox (same as index) -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-close" onclick="closeLightbox()">×</button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-nav lb-prev" onclick="navLightbox(-1)">‹</button>
+    <button class="lb-nav lb-next" onclick="navLightbox(1)">›</button>
+  </div>
+
+  <!-- Hidden file input -->
+  <input type="file" id="fileInput" accept="image/*" style="display:none">
+  
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Admin Logic -->
+  <script type="module">
+    import { supabase, db, bucket } from './js/supabase.js';
+    import { loadGallery, openLightbox, closeLightbox, navLightbox } from './js/gallery.js';
+    import { triggerUpload, handleUpload, deleteItem, clearAll, copyLink, togglePreview, toast } from './js/admin.js';
+    
+    // Expose to global for onclick handlers
+    window.closeLightbox = closeLightbox;
+    window.navLightbox = navLightbox;
+    window.triggerUpload = triggerUpload;
+    window.deleteItem = deleteItem;
+    window.clearAll = clearAll;
+    window.copyLink = copyLink;
+    window.togglePreview = togglePreview;
+    
+    // File input handler
+    document.getElementById('fileInput').addEventListener('change', handleUpload);
+    
+    // Initialize
+    loadGallery();
+  </script>
+</body>
+</html>

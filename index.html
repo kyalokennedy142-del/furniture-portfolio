@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ad Creatives Portfolio — Furniture Ads That Convert</title>
+  <meta name="description" content="Professional furniture ad creatives by DASA Furniture. Luxury made affordable.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Top Brand Stripe -->
+  <div class="stripe"></div>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-content">
+      <p class="kicker">Furniture Ad Creatives</p>
+      <h1>Ads That <em>Sell</em> Furniture</h1>
+      <p class="desc">Every creative started as a raw workshop photo — transformed into a scroll-stopping ad with professional lifestyle presentation, compelling copy, and irresistible offers.</p>
+      <div class="stats">
+        <div class="stat"><span id="creativeCount">0</span><span>Creatives</span></div>
+        <div class="stat">100%<span>Conversion-focused</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- GALLERY -->
+  <main class="gallery-section">
+    <div class="section-header">
+      <span class="section-title">Premium Collection</span>
+      <span class="section-count" id="sectionCount">Loading…</span>
+    </div>
+    <div class="grid" id="gallery">
+      <div class="loading">
+        <div class="spinner"></div>
+        Loading creatives...
+      </div>
+    </div>
+  </main>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-close" onclick="closeLightbox()">×</button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-nav lb-prev" onclick="navLightbox(-1)">‹</button>
+    <button class="lb-nav lb-next" onclick="navLightbox(1)">›</button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-brand">Ad Creatives <span>Portfolio</span></div>
+    <p class="footer-copy">Professional furniture advertising · All rights reserved</p>
+  </footer>
+
+  <!-- Logic -->
+  <script type="module">
+    import { supabase, db, bucket } from './js/supabase.js';
+    import { loadGallery, openLightbox, closeLightbox, navLightbox } from './js/gallery.js';
+    
+    // Expose to global for onclick handlers
+    window.closeLightbox = closeLightbox;
+    window.navLightbox = navLightbox;
+    
+    // Initialize
+    loadGallery();
+  </script>
+</body>
+</html>
