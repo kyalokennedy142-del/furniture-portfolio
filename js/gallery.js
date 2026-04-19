@@ -61,10 +61,15 @@ export function renderGrid() {
 // Lightbox
 export function openLightbox(index) {
   currentIndex = index;
+  const item = galleryItems[index];
+  
   const lbImg = document.getElementById('lbImg');
   const lightbox = document.getElementById('lightbox');
-  if (lbImg && lightbox) {
-    lbImg.src = galleryItems[index].url;
+  
+  // ✅ Just the image — no text, no details
+  if (lbImg) lbImg.src = item.url;
+  
+  if (lightbox) {
     lightbox.classList.add('active');
     document.body.style.overflow = 'hidden';
   }
